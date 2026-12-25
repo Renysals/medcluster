@@ -648,6 +648,7 @@ elif page == "Data Visualization":
             y="ap_lo",
             color="cluster",
             color_discrete_map=COLORS,
+            category_orders={"cluster": ["0", "1", "2", "3", "4", "5"]},
             opacity=0.6,
             labels={
                 "ap_hi": "Tekanan Darah Sistolik",
