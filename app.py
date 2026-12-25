@@ -18,9 +18,10 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-DATA_DIR = Path("data")
-RESULT_FILE = DATA_DIR / "hasil_clustering.csv"
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR
 
+RESULT_FILE = DATA_DIR / "hasil_clustering.csv"
 CLUSTER_NAMES = {
     0: "Profil Perokok & Alkohol",
     1: "Tanpa Rokok & Alkohol",
