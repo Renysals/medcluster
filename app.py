@@ -19,9 +19,10 @@ st.set_page_config(
 )
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR
+DATA_DIR = BASE_DIR / "data"
 
 RESULT_FILE = DATA_DIR / "hasil_clustering.csv"
+
 CLUSTER_NAMES = {
     0: "Profil Perokok & Alkohol",
     1: "Tanpa Rokok & Alkohol",
@@ -48,6 +49,7 @@ COLORS = [
     "#F07878",
     "#5BC0EB"
 ]
+
 
 # =========================================================
 # STYLE
@@ -189,7 +191,6 @@ html, body, [class*="css"] {
     background: #26B9B4;
     color: white;
 }
-
 </style>
 """, unsafe_allow_html=True)
 
@@ -203,12 +204,12 @@ def load_data():
     if not RESULT_FILE.exists():
         return None
 
-    df = pd.read_csv(RESULT_FILE)
+    data = pd.read_csv(RESULT_FILE)
 
-    if "age_years" not in df.columns and "age" in df.columns:
-        df["age_years"] = (df["age"] / 365.25).round(1)
+    if "age_years" not in data.columns and "age" in data.columns:
+        data["age_years"] = (data["age"] / 365.25).round(1)
 
-    return df
+    return data
 
 
 df = load_data()
@@ -258,26 +259,6 @@ def cluster_name(cluster_id):
     return CLUSTER_NAMES.get(cluster_id, f"Cluster {cluster_id}")
 
 
-def make_bar(data, x, y, title, color="#36CFC9"):
-    fig = px.bar(
-        data,
-        x=x,
-        y=y,
-        text=y,
-        title=title,
-        color_discrete_sequence=[color]
-    )
-    fig.update_traces(texttemplate="%{text:.2f}", textposition="outside")
-    fig.update_layout(
-        plot_bgcolor="white",
-        paper_bgcolor="white",
-        font_color="#14243F",
-        title_font_size=18,
-        margin=dict(l=15, r=15, t=55, b=15)
-    )
-    return fig
-
-
 # =========================================================
 # SIDEBAR
 # =========================================================
@@ -316,6 +297,7 @@ with st.sidebar:
 # =========================================================
 
 if not st.session_state.entered:
+
     st.markdown("""
     <div class="hero">
         <div style="color:#55D9D1;font-weight:700;letter-spacing:2px;">
@@ -346,13 +328,17 @@ if not st.session_state.entered:
     left, right = st.columns([1.5, 1])
 
     with left:
-        st.markdown('<div class="section-title">Explore the project</div>',
-                    unsafe_allow_html=True)
+        st.markdown(
+            '<div class="section-title">Explore the project</div>',
+            unsafe_allow_html=True
+        )
+
         st.write(
             "Website ini menyajikan hasil pengelompokan data kesehatan "
             "berdasarkan karakteristik usia, tekanan darah, kolesterol, "
             "glukosa, dan beberapa kebiasaan hidup."
         )
+
         st.markdown("""
         - Interactive dashboard
         - Six cluster profiles
@@ -386,8 +372,11 @@ if not st.session_state.entered:
 
 if page == "Dashboard Overview":
 
-    st.markdown('<div class="main-title">Dashboard Overview</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="main-title">Dashboard Overview</div>',
+        unsafe_allow_html=True
+    )
+
     st.markdown(
         '<div class="subtitle">Ringkasan hasil pengelompokan data kesehatan.</div>',
         unsafe_allow_html=True
@@ -400,15 +389,20 @@ if page == "Dashboard Overview":
 
     with c1:
         metric_card("TOTAL DATA", f"{total_data:,}")
+
     with c2:
         metric_card("TOTAL CLUSTER", str(total_cluster))
+
     with c3:
         metric_card("DATASET", "Cardiovascular")
+
     with c4:
         metric_card("ALGORITHM", "K-Means")
 
-    st.markdown('<div class="section-title">Cluster Distribution</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-title">Cluster Distribution</div>',
+        unsafe_allow_html=True
+    )
 
     dist = counts.rename_axis("Cluster").reset_index(name="Jumlah Data")
     dist["Nama Cluster"] = dist["Cluster"].map(cluster_name)
@@ -424,6 +418,7 @@ if page == "Dashboard Overview":
             color_discrete_sequence=COLORS,
             text="Jumlah Data"
         )
+
         fig.update_layout(
             showlegend=False,
             plot_bgcolor="white",
@@ -432,6 +427,7 @@ if page == "Dashboard Overview":
             yaxis_title="Jumlah data",
             margin=dict(t=25, b=15)
         )
+
         st.plotly_chart(fig, use_container_width=True)
 
     with col2:
@@ -442,15 +438,19 @@ if page == "Dashboard Overview":
             hole=0.58,
             color_discrete_sequence=COLORS
         )
+
         fig.update_layout(
             paper_bgcolor="white",
             margin=dict(t=25, b=15),
             legend_title=""
         )
+
         st.plotly_chart(fig, use_container_width=True)
 
-    st.markdown('<div class="section-title">Cluster Summary</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-title">Cluster Summary</div>',
+        unsafe_allow_html=True
+    )
 
     st.dataframe(
         summary.rename(index=cluster_name),
@@ -472,8 +472,11 @@ if page == "Dashboard Overview":
 
 elif page == "Cluster Profiles":
 
-    st.markdown('<div class="main-title">Cluster Profiles</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="main-title">Cluster Profiles</div>',
+        unsafe_allow_html=True
+    )
+
     st.markdown(
         '<div class="subtitle">Karakteristik rata-rata dari setiap kelompok.</div>',
         unsafe_allow_html=True
@@ -483,6 +486,7 @@ elif page == "Cluster Profiles":
     counts = df["cluster"].value_counts().sort_index()
 
     for cluster_id in sorted(df["cluster"].unique()):
+
         count = counts.get(cluster_id, 0)
         percentage = count / total_data * 100
 
@@ -512,8 +516,11 @@ elif page == "Cluster Profiles":
 
 elif page == "Cluster Comparison":
 
-    st.markdown('<div class="main-title">Cluster Comparison</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="main-title">Cluster Comparison</div>',
+        unsafe_allow_html=True
+    )
+
     st.markdown(
         '<div class="subtitle">Bandingkan karakteristik dua cluster.</div>',
         unsafe_allow_html=True
@@ -524,15 +531,25 @@ elif page == "Cluster Comparison":
     left, right = st.columns(2)
 
     with left:
-        cluster_a = st.selectbox("Pilih Cluster A", clusters, index=0)
+        cluster_a = st.selectbox(
+            "Pilih Cluster A",
+            clusters,
+            index=0
+        )
 
     with right:
         default_b = 1 if len(clusters) > 1 else 0
-        cluster_b = st.selectbox("Pilih Cluster B", clusters, index=default_b)
+
+        cluster_b = st.selectbox(
+            "Pilih Cluster B",
+            clusters,
+            index=default_b
+        )
 
     summary = cluster_summary(df)
 
     comparison = summary.loc[[cluster_a, cluster_b]].copy()
+
     comparison.index = [
         f"Cluster {cluster_a} - {cluster_name(cluster_a)}",
         f"Cluster {cluster_b} - {cluster_name(cluster_b)}"
@@ -541,12 +558,15 @@ elif page == "Cluster Comparison":
     st.dataframe(comparison, use_container_width=True)
 
     numeric_fields = [
-        c for c in ["age_years", "weight", "ap_hi", "ap_lo",
-                    "cholesterol", "gluc"]
+        c for c in [
+            "age_years", "weight", "ap_hi", "ap_lo",
+            "cholesterol", "gluc"
+        ]
         if c in summary.columns
     ]
 
     if numeric_fields:
+
         selected_metric = st.selectbox(
             "Pilih karakteristik untuk dibandingkan",
             numeric_fields
@@ -571,11 +591,13 @@ elif page == "Cluster Comparison":
             text="Nilai rata-rata",
             color_discrete_sequence=COLORS
         )
+
         fig.update_layout(
             plot_bgcolor="white",
             paper_bgcolor="white",
             showlegend=False
         )
+
         st.plotly_chart(fig, use_container_width=True)
 
 
@@ -583,76 +605,130 @@ elif page == "Cluster Comparison":
 # DATA VISUALIZATION
 # =========================================================
 
-elif page == "Model Evaluation":
-    st.title("Model Evaluation")
+elif page == "Data Visualization":
+
     st.markdown(
-        "Evaluasi performa model clustering menggunakan metode Elbow "
-        "dan Silhouette Score."
+        '<div class="main-title">Data Visualization</div>',
+        unsafe_allow_html=True
     )
 
-    st.subheader("Elbow Method")
     st.markdown(
-        "Metode Elbow digunakan untuk membantu menentukan jumlah cluster "
-        "yang sesuai berdasarkan nilai Inertia."
+        '<div class="subtitle">Visualisasi pola data kesehatan dan hasil clustering.</div>',
+        unsafe_allow_html=True
     )
 
-    elbow_path = DATA_DIR / "elbow_method.png"
+    st.markdown("### Distribusi Tekanan Darah")
 
-    if elbow_path.exists():
-        st.image(str(elbow_path), use_container_width=True)
-    else:
-        st.warning("Grafik Elbow Method tidak ditemukan.")
+    if "ap_hi" in df.columns and "ap_lo" in df.columns:
+
+        sample_data = df.sample(
+            min(3000, len(df)),
+            random_state=42
+        )
+
+        fig = px.scatter(
+            sample_data,
+            x="ap_hi",
+            y="ap_lo",
+            color="cluster",
+            color_discrete_sequence=COLORS,
+            opacity=0.6,
+            labels={
+                "ap_hi": "Tekanan Darah Sistolik",
+                "ap_lo": "Tekanan Darah Diastolik",
+                "cluster": "Cluster"
+            },
+            title="Distribusi Tekanan Darah berdasarkan Cluster"
+        )
+
+        fig.update_layout(
+            plot_bgcolor="white",
+            paper_bgcolor="white"
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
 
     st.divider()
 
-    st.subheader("Silhouette Score")
-    st.markdown(
-        "Silhouette Score digunakan untuk mengukur seberapa baik "
-        "data dikelompokkan ke dalam cluster."
-    )
+    st.markdown("### Rata-rata Tekanan Darah per Cluster")
 
-    silhouette_path = DATA_DIR / "silhouette_score.png"
+    if "ap_hi" in df.columns and "ap_lo" in df.columns:
 
-    if silhouette_path.exists():
-        st.image(str(silhouette_path), use_container_width=True)
-    else:
-        st.warning("Grafik Silhouette Score tidak ditemukan.")
+        bp_summary = (
+            df.groupby("cluster")[["ap_hi", "ap_lo"]]
+            .mean()
+            .reset_index()
+        )
+
+        bp_long = bp_summary.melt(
+            id_vars="cluster",
+            var_name="Jenis Tekanan Darah",
+            value_name="Rata-rata"
+        )
+
+        fig = px.bar(
+            bp_long,
+            x="cluster",
+            y="Rata-rata",
+            color="Jenis Tekanan Darah",
+            barmode="group",
+            color_discrete_sequence=["#36CFC9", "#5686F5"],
+            labels={
+                "cluster": "Cluster",
+                "Rata-rata": "Rata-rata Tekanan Darah"
+            }
+        )
+
+        fig.update_layout(
+            plot_bgcolor="white",
+            paper_bgcolor="white"
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
 
     st.divider()
 
-    st.subheader("Evaluation Summary")
+    st.markdown("### Distribusi Cardiovascular Disease")
 
-    evaluation_data = {
-        "Jumlah Cluster (K)": [2, 3, 4, 5, 6, 7, 8],
-        "Silhouette Score": [
-            0.1800,
-            0.1725,
-            0.1855,
-            0.1803,
-            0.1912,
-            0.1911,
-            0.1628
-        ]
-    }
+    if "cardio" in df.columns:
 
-    evaluation_df = pd.DataFrame(evaluation_data)
+        cardio_summary = (
+            df.groupby(["cluster", "cardio"])
+            .size()
+            .reset_index(name="Jumlah Data")
+        )
 
-    st.dataframe(
-        evaluation_df,
-        use_container_width=True,
-        hide_index=True
-    )
+        cardio_summary["Status"] = cardio_summary["cardio"].map({
+            0: "Tidak ada indikator cardio",
+            1: "Ada indikator cardio"
+        })
 
-    st.success(
-        "Model menggunakan 6 cluster karena menghasilkan "
-        "Silhouette Score tertinggi, yaitu 0.1912."
-    )
+        fig = px.bar(
+            cardio_summary,
+            x="cluster",
+            y="Jumlah Data",
+            color="Status",
+            barmode="group",
+            color_discrete_sequence=["#36CFC9", "#F07878"],
+            labels={
+                "cluster": "Cluster",
+                "Jumlah Data": "Jumlah Data"
+            }
+        )
+
+        fig.update_layout(
+            plot_bgcolor="white",
+            paper_bgcolor="white"
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
 
     st.info(
-        "Catatan: Nilai Silhouette Score yang relatif rendah menunjukkan "
-        "pemisahan antar-cluster masih lemah. Hasil clustering bersifat "
-        "eksploratif dan bukan diagnosis medis."
+        "Visualisasi ini bersifat deskriptif. Kolom cardio digunakan "
+        "untuk interpretasi setelah clustering, bukan sebagai fitur "
+        "pembentukan cluster."
     )
+
 
 # =========================================================
 # MODEL EVALUATION
@@ -660,8 +736,11 @@ elif page == "Model Evaluation":
 
 elif page == "Model Evaluation":
 
-    st.markdown('<div class="main-title">Model Evaluation</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="main-title">Model Evaluation</div>',
+        unsafe_allow_html=True
+    )
+
     st.markdown(
         '<div class="subtitle">Evaluasi pemilihan jumlah cluster K-Means.</div>',
         unsafe_allow_html=True
@@ -672,11 +751,14 @@ elif page == "Model Evaluation":
     elbow_path = DATA_DIR / "elbow_method.png"
 
     if elbow_path.exists():
-        st.image(str(elbow_path), use_container_width=True)
+        st.image(
+            str(elbow_path),
+            use_container_width=True
+        )
     else:
         st.info(
-            "Grafik Elbow belum ditemukan. Jalankan kembali elbow.py "
-            "untuk menghasilkan grafik evaluasi."
+            "Grafik Elbow belum ditemukan. Pastikan file "
+            "elbow_method.png tersedia di folder data."
         )
 
     st.markdown("### Silhouette Score")
@@ -684,11 +766,14 @@ elif page == "Model Evaluation":
     silhouette_path = DATA_DIR / "silhouette_score.png"
 
     if silhouette_path.exists():
-        st.image(str(silhouette_path), use_container_width=True)
+        st.image(
+            str(silhouette_path),
+            use_container_width=True
+        )
     else:
         st.info(
-            "Grafik Silhouette belum ditemukan. Jalankan kembali elbow.py "
-            "untuk menghasilkan grafik evaluasi."
+            "Grafik Silhouette belum ditemukan. Pastikan file "
+            "silhouette_score.png tersedia di folder data."
         )
 
     st.markdown("### Hasil Silhouette Score")
@@ -696,8 +781,13 @@ elif page == "Model Evaluation":
     silhouette_values = pd.DataFrame({
         "K": [2, 3, 4, 5, 6, 7, 8],
         "Silhouette Score": [
-            0.1800, 0.1725, 0.1855, 0.1803,
-            0.1912, 0.1911, 0.1628
+            0.1800,
+            0.1725,
+            0.1855,
+            0.1803,
+            0.1912,
+            0.1911,
+            0.1628
         ]
     })
 
@@ -708,11 +798,13 @@ elif page == "Model Evaluation":
         markers=True,
         text="Silhouette Score"
     )
+
     fig.update_layout(
         plot_bgcolor="white",
         paper_bgcolor="white",
         yaxis_title="Silhouette Score"
     )
+
     st.plotly_chart(fig, use_container_width=True)
 
     st.markdown("""
@@ -726,14 +818,18 @@ elif page == "Model Evaluation":
     bukan pembagian kelompok medis yang pasti.
     """)
 
+
 # =========================================================
 # DATASET EXPLORER
 # =========================================================
 
 elif page == "Dataset Explorer":
 
-    st.markdown('<div class="main-title">Dataset Explorer</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="main-title">Dataset Explorer</div>',
+        unsafe_allow_html=True
+    )
+
     st.markdown(
         '<div class="subtitle">Cari, filter, dan jelajahi data hasil clustering.</div>',
         unsafe_allow_html=True
@@ -751,29 +847,43 @@ elif page == "Dataset Explorer":
         )
 
     with col2:
+
         if "gender" in df.columns:
+
             genders = sorted(df["gender"].dropna().unique())
+
             selected_gender = st.multiselect(
                 "Filter gender",
                 genders,
                 default=genders
             )
+
         else:
             selected_gender = None
 
-    filtered = filtered[filtered["cluster"].isin(selected_clusters)]
+    filtered = filtered[
+        filtered["cluster"].isin(selected_clusters)
+    ]
 
     if selected_gender is not None:
-        filtered = filtered[filtered["gender"].isin(selected_gender)]
+        filtered = filtered[
+            filtered["gender"].isin(selected_gender)
+        ]
 
     search = st.text_input("Cari berdasarkan ID (opsional)")
 
     if search and "id" in filtered.columns:
+
         filtered = filtered[
-            filtered["id"].astype(str).str.contains(search, case=False)
+            filtered["id"].astype(str).str.contains(
+                search,
+                case=False
+            )
         ]
 
-    st.write(f"**Jumlah data setelah filter: {len(filtered):,}**")
+    st.write(
+        f"**Jumlah data setelah filter: {len(filtered):,}**"
+    )
 
     st.dataframe(
         filtered.head(500),
@@ -782,7 +892,10 @@ elif page == "Dataset Explorer":
     )
 
     if len(filtered) > 500:
-        st.caption("Menampilkan maksimal 500 baris pertama. Unduh data untuk melihat seluruh hasil.")
+        st.caption(
+            "Menampilkan maksimal 500 baris pertama. "
+            "Unduh data untuk melihat seluruh hasil."
+        )
 
 
 # =========================================================
@@ -791,8 +904,11 @@ elif page == "Dataset Explorer":
 
 elif page == "Export & About":
 
-    st.markdown('<div class="main-title">Export & About</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="main-title">Export & About</div>',
+        unsafe_allow_html=True
+    )
+
     st.markdown(
         '<div class="subtitle">Unduh hasil analisis dan informasi proyek.</div>',
         unsafe_allow_html=True
@@ -867,6 +983,11 @@ elif page == "Export & About":
     tenaga medis.
     </div>
     """, unsafe_allow_html=True)
+
+
+# =========================================================
+# FOOTER
+# =========================================================
 
 st.markdown("---")
 st.caption("MEDCLUSTER • Healthcare Analytics • K-Means Clustering")
