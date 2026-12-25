@@ -665,7 +665,7 @@ elif page == "Model Evaluation":
 
     st.markdown("### Elbow Method")
 
-    elbow_path = DATA_DIR / "elbow_method.png"
+   silhouette_path = DATA_DIR / "silhouette_score.png"
 
     if elbow_path.exists():
         st.image(str(elbow_path), use_container_width=True)
