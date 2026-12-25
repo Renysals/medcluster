@@ -627,27 +627,33 @@ elif page == "Data Visualization":
         )
 
         fig = px.scatter(
-            sample_data,
-            x="ap_hi",
-            y="ap_lo",
-            color="cluster",
-            color_discrete_sequence=COLORS,
-            opacity=0.6,
-            labels={
-                "ap_hi": "Tekanan Darah Sistolik",
-                "ap_lo": "Tekanan Darah Diastolik",
-                "cluster": "Cluster"
-            },
-            title="Distribusi Tekanan Darah berdasarkan Cluster"
-        )
-
-        fig.update_layout(
-            plot_bgcolor="white",
-            paper_bgcolor="white"
-        )
-
-        st.plotly_chart(fig, use_container_width=True)
-
+        sample_data,
+        x="ap_hi",
+        y="ap_lo",
+        color="cluster",
+        color_discrete_map={
+            0: "#FF6B6B",  # Merah
+            1: "#4E79A7",  # Biru
+            2: "#59A14F",  # Hijau
+            3: "#F28E2B",  # Oranye
+            4: "#B07AA1",  # Ungu
+            5: "#EDC948"   # Kuning
+        },
+        opacity=0.6,
+        labels={
+            "ap_hi": "Tekanan Darah Sistolik",
+            "ap_lo": "Tekanan Darah Diastolik",
+            "cluster": "Cluster"
+        },
+        title="Distribusi Tekanan Darah berdasarkan Cluster"
+    )
+    
+    fig.update_layout(
+        plot_bgcolor="white",
+        paper_bgcolor="white"
+    )
+    
+    st.plotly_chart(fig, use_container_width=True)
     st.divider()
 
     st.markdown("### Rata-rata Tekanan Darah per Cluster")
