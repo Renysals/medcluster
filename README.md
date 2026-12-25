@@ -1,4 +1,4 @@
-# medcluster
+# Medcluster
 Healthcare Data Clustering using K-Means
 # MEDCLUSTER
 
