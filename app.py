@@ -583,72 +583,76 @@ elif page == "Cluster Comparison":
 # DATA VISUALIZATION
 # =========================================================
 
-elif page == "Data Visualization":
-
-    st.markdown('<div class="main-title">Data Visualization</div>',
-                unsafe_allow_html=True)
+elif page == "Model Evaluation":
+    st.title("Model Evaluation")
     st.markdown(
-        '<div class="subtitle">Eksplorasi visual karakteristik setiap cluster.</div>',
-        unsafe_allow_html=True
+        "Evaluasi performa model clustering menggunakan metode Elbow "
+        "dan Silhouette Score."
     )
 
-    summary = cluster_summary(df)
+    st.subheader("Elbow Method")
+    st.markdown(
+        "Metode Elbow digunakan untuk membantu menentukan jumlah cluster "
+        "yang sesuai berdasarkan nilai Inertia."
+    )
 
-    available_metrics = [
-        c for c in [
-            "age_years", "height", "weight", "ap_hi", "ap_lo",
-            "cholesterol", "gluc", "smoke", "alco", "active", "cardio"
+    elbow_path = DATA_DIR / "elbow_method.png"
+
+    if elbow_path.exists():
+        st.image(str(elbow_path), use_container_width=True)
+    else:
+        st.warning("Grafik Elbow Method tidak ditemukan.")
+
+    st.divider()
+
+    st.subheader("Silhouette Score")
+    st.markdown(
+        "Silhouette Score digunakan untuk mengukur seberapa baik "
+        "data dikelompokkan ke dalam cluster."
+    )
+
+    silhouette_path = DATA_DIR / "silhouette_score.png"
+
+    if silhouette_path.exists():
+        st.image(str(silhouette_path), use_container_width=True)
+    else:
+        st.warning("Grafik Silhouette Score tidak ditemukan.")
+
+    st.divider()
+
+    st.subheader("Evaluation Summary")
+
+    evaluation_data = {
+        "Jumlah Cluster (K)": [2, 3, 4, 5, 6, 7, 8],
+        "Silhouette Score": [
+            0.1800,
+            0.1725,
+            0.1855,
+            0.1803,
+            0.1912,
+            0.1911,
+            0.1628
         ]
-        if c in summary.columns
-    ]
+    }
 
-    metric = st.selectbox(
-        "Pilih variabel",
-        available_metrics,
-        format_func=lambda x: {
-            "age_years": "Usia (tahun)",
-            "height": "Tinggi badan (cm)",
-            "weight": "Berat badan (kg)",
-            "ap_hi": "Tekanan darah sistolik",
-            "ap_lo": "Tekanan darah diastolik",
-            "cholesterol": "Kategori kolesterol",
-            "gluc": "Kategori glukosa",
-            "smoke": "Merokok (proporsi kode 1)",
-            "alco": "Alkohol (proporsi kode 1)",
-            "active": "Aktivitas fisik (proporsi kode 1)",
-            "cardio": "Proporsi label cardio = 1"
-        }.get(x, x)
+    evaluation_df = pd.DataFrame(evaluation_data)
+
+    st.dataframe(
+        evaluation_df,
+        use_container_width=True,
+        hide_index=True
     )
 
-    chart_data = summary[metric].reset_index()
-    chart_data["Nama Cluster"] = chart_data["cluster"].map(cluster_name)
-
-    fig = px.bar(
-        chart_data,
-        x="Nama Cluster",
-        y=metric,
-        color="Nama Cluster",
-        text=metric,
-        color_discrete_sequence=COLORS
+    st.success(
+        "Model menggunakan 6 cluster karena menghasilkan "
+        "Silhouette Score tertinggi, yaitu 0.1912."
     )
-    fig.update_layout(
-        plot_bgcolor="white",
-        paper_bgcolor="white",
-        showlegend=False,
-        xaxis_title="",
-        yaxis_title="Nilai rata-rata"
+
+    st.info(
+        "Catatan: Nilai Silhouette Score yang relatif rendah menunjukkan "
+        "pemisahan antar-cluster masih lemah. Hasil clustering bersifat "
+        "eksploratif dan bukan diagnosis medis."
     )
-    st.plotly_chart(fig, use_container_width=True)
-
-    st.markdown("""
-    <div class="note">
-    Untuk variabel biner seperti smoke, alco, active, dan cardio,
-    nilai rata-rata dapat dibaca sebagai proporsi data berkode 1.
-    Variabel cholesterol dan gluc merupakan kode kategori, bukan
-    hasil pemeriksaan laboratorium dalam satuan klinis.
-    </div>
-    """, unsafe_allow_html=True)
-
 
 # =========================================================
 # MODEL EVALUATION
