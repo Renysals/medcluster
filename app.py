@@ -601,60 +601,77 @@ elif page == "Cluster Comparison":
         st.plotly_chart(fig, use_container_width=True)
 
 
-# =========================================================
+# ==============================
 # DATA VISUALIZATION
-# =========================================================
-
+# ==============================
 elif page == "Data Visualization":
 
-    st.markdown(
-        '<div class="main-title">Data Visualization</div>',
-        unsafe_allow_html=True
+    st.title("Data Visualization")
+    st.write(
+        "Visualisasi hasil clustering untuk melihat karakteristik "
+        "tekanan darah dan distribusi cardiovascular disease."
     )
 
-    st.markdown(
-        '<div class="subtitle">Visualisasi pola data kesehatan dan hasil clustering.</div>',
-        unsafe_allow_html=True
-    )
+    # Pastikan kolom cluster tersedia
+    if "cluster" not in df.columns:
+        st.error("Kolom cluster tidak ditemukan dalam dataset.")
+        st.stop()
+
+    # Samakan tipe cluster agar warna konsisten
+    df["cluster"] = df["cluster"].astype(str)
+
+    # Warna khusus untuk setiap cluster
+    COLORS = {
+        "0": "#FF6B6B",
+        "1": "#4E79A7",
+        "2": "#59A14F",
+        "3": "#F28E2B",
+        "4": "#B07AA1",
+        "5": "#EDC948"
+    }
 
     st.markdown("### Distribusi Tekanan Darah")
 
     if "ap_hi" in df.columns and "ap_lo" in df.columns:
 
+        # Ambil sampel data agar grafik lebih ringan
         sample_data = df.sample(
-            min(3000, len(df)),
+            n=min(3000, len(df)),
             random_state=42
-        )
+        ).copy()
+
+        sample_data["cluster"] = sample_data["cluster"].astype(str)
 
         fig = px.scatter(
-        sample_data,
-        x="ap_hi",
-        y="ap_lo",
-        color="cluster",
-        color_discrete_map={
-            0: "#FF6B6B",  # Merah
-            1: "#4E79A7",  # Biru
-            2: "#59A14F",  # Hijau
-            3: "#F28E2B",  # Oranye
-            4: "#B07AA1",  # Ungu
-            5: "#EDC948"   # Kuning
-        },
-        opacity=0.6,
-        labels={
-            "ap_hi": "Tekanan Darah Sistolik",
-            "ap_lo": "Tekanan Darah Diastolik",
-            "cluster": "Cluster"
-        },
-        title="Distribusi Tekanan Darah berdasarkan Cluster"
-    )
-    
-    fig.update_layout(
-        plot_bgcolor="white",
-        paper_bgcolor="white"
-    )
-    
-    st.plotly_chart(fig, use_container_width=True)
+            sample_data,
+            x="ap_hi",
+            y="ap_lo",
+            color="cluster",
+            color_discrete_map=COLORS,
+            opacity=0.6,
+            labels={
+                "ap_hi": "Tekanan Darah Sistolik",
+                "ap_lo": "Tekanan Darah Diastolik",
+                "cluster": "Cluster"
+            },
+            title="Distribusi Tekanan Darah berdasarkan Cluster"
+        )
+
+        fig.update_traces(marker=dict(size=7))
+
+        fig.update_layout(
+            plot_bgcolor="white",
+            paper_bgcolor="white",
+            legend_title="Kelompok Cluster"
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
+
     st.divider()
+
+    # ==============================
+    # RATA-RATA TEKANAN DARAH
+    # ==============================
 
     st.markdown("### Rata-rata Tekanan Darah per Cluster")
 
@@ -678,7 +695,12 @@ elif page == "Data Visualization":
             y="Rata-rata",
             color="Jenis Tekanan Darah",
             barmode="group",
-            color_discrete_sequence=["#36CFC9", "#5686F5"],
+            color_discrete_map={
+                "ap_hi": "#36CFC9",
+                "ap_lo": "#5686F5",
+                "Tekanan Darah Sistolik": "#36CFC9",
+                "Tekanan Darah Diastolik": "#5686F5"
+            },
             labels={
                 "cluster": "Cluster",
                 "Rata-rata": "Rata-rata Tekanan Darah"
@@ -693,6 +715,10 @@ elif page == "Data Visualization":
         st.plotly_chart(fig, use_container_width=True)
 
     st.divider()
+
+    # ==============================
+    # DISTRIBUSI CARDIO
+    # ==============================
 
     st.markdown("### Distribusi Cardiovascular Disease")
 
@@ -715,7 +741,10 @@ elif page == "Data Visualization":
             y="Jumlah Data",
             color="Status",
             barmode="group",
-            color_discrete_sequence=["#36CFC9", "#F07878"],
+            color_discrete_map={
+                "Tidak ada indikator cardio": "#36CFC9",
+                "Ada indikator cardio": "#F07878"
+            },
             labels={
                 "cluster": "Cluster",
                 "Jumlah Data": "Jumlah Data"
