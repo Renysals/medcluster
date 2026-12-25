@@ -669,7 +669,7 @@ elif page == "Model Evaluation":
 
     st.markdown("### Elbow Method")
 
-   silhouette_path = DATA_DIR / "silhouette_score.png"
+    elbow_path = DATA_DIR / "elbow_method.png"
 
     if elbow_path.exists():
         st.image(str(elbow_path), use_container_width=True)
@@ -725,7 +725,6 @@ elif page == "Model Evaluation":
     Hasil ini perlu dipahami sebagai pengelompokan eksploratif,
     bukan pembagian kelompok medis yang pasti.
     """)
-
 
 # =========================================================
 # DATASET EXPLORER
